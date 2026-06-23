@@ -1,0 +1,12 @@
+[Unit]
+Description=Weekly ClamAV full scan (compliance evidence)
+Documentation=https://github.com/apollopower/compliance-evidence
+
+[Timer]
+# Weekly, Monday 02:00; catch up if the machine was asleep at the scheduled time.
+OnCalendar=Mon *-*-* 02:00:00
+Persistent=true
+RandomizedDelaySec=15min
+
+[Install]
+WantedBy=timers.target

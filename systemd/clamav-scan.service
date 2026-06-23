@@ -1,0 +1,14 @@
+[Unit]
+Description=ClamAV scheduled full scan (compliance evidence)
+Documentation=https://github.com/apollopower/compliance-evidence
+After=clamav-daemon.service
+Wants=clamav-daemon.service
+
+[Service]
+Type=oneshot
+# Scan the home directories via the running daemon (fast: reuses loaded sigs).
+# Infected files are only logged, never auto-deleted, so a bad signature match
+# can't destroy data. Review hits in the log before acting.
+ExecStart=/usr/bin/clamdscan --fdpass --multiscan --infected --log=/var/log/clamav/scan.log /home
+Nice=10
+IOSchedulingClass=idle

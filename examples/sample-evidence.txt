@@ -1,0 +1,74 @@
+# ----------------------------------------------------------------------------
+# ILLUSTRATIVE SAMPLE — sanitised/representative values, NOT a real machine's
+# evidence. Shows the shape of `./compliance_evidence.sh` output once ClamAV is
+# enabled. Your real run is captured to evidence-YYYY-MM-DD.txt (gitignored).
+# ----------------------------------------------------------------------------
+
+=== Screen Lock Configuration ===
+Idle daemon: 2204 /usr/bin/hypridle
+
+Lock triggers:
+lock_cmd = omarchy-system-lock                         # lock screen and 1password
+before_sleep_cmd = OMARCHY_LOCK_ONLY=true omarchy-system-lock    # lock before suspend
+after_sleep_cmd = sleep 1 && omarchy-system-wake                 # turn display back on
+inhibit_sleep = 3                                      # wait until screen is locked
+timeout = 300
+on-timeout = pidof hyprlock || omarchy-launch-screensaver
+timeout = 600
+on-timeout = omarchy-system-lock
+on-resume = omarchy-system-wake
+
+(source: /home/user/.config/hypr/hypridle.conf)
+
+=== Disk Encryption (LUKS) ===
+NAME        FSTYPE      MOUNTPOINT   SIZE TYPE
+zram0       swap        [SWAP]         4G disk
+nvme0n1                            953.9G disk
+├─nvme0n1p1 vfat        /boot          2G part
+└─nvme0n1p2 crypto_LUKS            951.9G part
+  └─root    btrfs       /            951.9G crypt
+
+/dev/mapper/root is active and is in use.
+  type:    LUKS2
+  cipher:  aes-xts-plain64
+  keysize: 512 bits
+  key location: keyring
+  device:  /dev/nvme0n1p2
+  sector size:  512 [bytes]
+  offset:  32768 [512-byte units] (16777216 [bytes])
+  size:    1996177408 [512-byte units] (1022042832896 [bytes])
+  mode:    read/write
+
+=== Antimalware (ClamAV) ===
+ClamAV 1.5.2/27123/Mon Jun 22 09:14:31 2026
+
+--- clamav-daemon.service ---
+● clamav-daemon.service - ClamAV daemon (clamd)
+     Loaded: loaded (/usr/lib/systemd/system/clamav-daemon.service; enabled)
+     Active: active (running) since Mon 2026-06-22 09:15:02 PDT; 1 day ago
+
+--- clamav-clamonacc.service ---
+● clamav-clamonacc.service - ClamAV on-access scanner (clamonacc)
+     Loaded: loaded (/usr/lib/systemd/system/clamav-clamonacc.service; enabled)
+     Active: active (running) since Mon 2026-06-22 09:15:05 PDT; 1 day ago
+
+--- clamav-freshclam.service ---
+● clamav-freshclam.service - ClamAV signature updater (freshclam)
+     Loaded: loaded (/usr/lib/systemd/system/clamav-freshclam.service; enabled)
+     Active: active (running) since Mon 2026-06-22 09:14:30 PDT; 1 day ago
+
+Signature database:
+-rw-r--r-- 1 clamav clamav 174M 2026-06-22 09:14 /var/lib/clamav/main.cvd
+-rw-r--r-- 1 clamav clamav  61M 2026-06-22 09:14 /var/lib/clamav/daily.cld
+
+Running components:
+clamd
+clamonacc
+freshclam
+
+Last scheduled scan (tail of /var/log/clamav/scan.log):
+----------- SCAN SUMMARY -----------
+Infected files: 0
+Time: 41.602 sec (0 m 41 s)
+
+Mon Jun 23 13:10:02 PDT 2026

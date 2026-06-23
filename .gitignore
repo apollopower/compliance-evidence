@@ -1,0 +1,10 @@
+# Generated evidence — contains machine specifics (hostname, device UUIDs,
+# capacities). Keep it out of version control; attach it to the control instead.
+evidence-*.txt
+evidence.txt
+*.evidence
+
+# Editor / OS noise
+*.swp
+*~
+.DS_Store
