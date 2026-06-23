@@ -39,6 +39,13 @@ Two pieces of live evidence:
      root      btrfs       /            951.9G crypt
    ```
 
+   > **Note on the MOUNTPOINT column:** on a btrfs root with subvolumes, `lsblk`
+   > shows only *one* of the volume's mount points for the `crypt` device — it may
+   > read `/var/log`, `/home`, or another subvolume rather than `/`. That's a
+   > cosmetic `lsblk` display detail, not a problem: the same `root` device backs
+   > every subvolume, and what proves encryption is the `crypt` TYPE plus the
+   > `cryptsetup status` below.
+
 2. **Cipher detail** — `sudo cryptsetup status /dev/mapper/<crypt>` for every
    active crypt mapping:
 

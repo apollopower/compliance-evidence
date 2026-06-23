@@ -4,10 +4,10 @@ A small, honest evidence collector for manual security-compliance reviews on
 Linux hosts that aren't supported by an automated monitoring agent (built for
 **Arch Linux / [omarchy](https://omarchy.org)**, where the Vanta agent doesn't run).
 
-It prints the **live state** of three controls and nothing else. Every value is
+It reports the **live state** of three controls and nothing else. Every value is
 read from the running system at execution time — nothing is hardcoded or
-synthesised — so the output stands on its own as audit evidence. Pipe it to a
-file each quarter and attach that file to the relevant control.
+synthesised — so the output stands on its own as audit evidence. Run it each
+quarter; it saves a dated file you attach to the relevant control.
 
 | # | Control | What it proves | Source of truth |
 |---|---------|----------------|-----------------|
@@ -26,6 +26,10 @@ how this machine satisfies it, and how to read the collected output.
   - **Sophos Linux Protection** (`sophos-spl.service`), or
   - **ClamAV** (`clamav` package — daemon, freshclam, clamonacc)
 - `sudo` rights (only the disk-encryption section needs root)
+
+Tested on Arch Linux + omarchy with `hypridle`, LUKS2, and ClamAV 1.5.2. The
+collector degrades gracefully on hosts missing a component (it reports what's
+absent rather than failing).
 
 ## Usage
 
@@ -64,6 +68,28 @@ sudo bash scripts/enable-clamav.sh
 It backs up `clamd.conf` before editing and never auto-deletes or moves files.
 See [`docs/antimalware.md`](docs/antimalware.md) for the step-by-step breakdown;
 sample scan units are in [`systemd/`](systemd/).
+
+## Each quarter
+
+1. Run `./compliance_evidence.sh` (prompts once for sudo).
+2. Confirm all three sections read healthy — `docs/` explains how to interpret
+   each, and what to fix if one is failing.
+3. Attach the generated `evidence-YYYY-MM-DD.txt` to the corresponding Vanta
+   control.
+
+That's the whole loop. One-time setup (installing/enabling ClamAV) only needs
+doing once per machine; after that it's just step 1–3.
+
+## What this does and doesn't prove
+
+- It captures a **point-in-time snapshot** of configuration and service state —
+  it is evidence, not continuous monitoring. Run it on the cadence your control
+  requires.
+- It confirms antimalware is **deployed, updating, and scanning**; it does not
+  benchmark detection quality (see the ClamAV caveats in
+  [`docs/antimalware.md`](docs/antimalware.md)).
+- It reads state only; it never asserts compliance on your behalf — you review
+  the output and decide.
 
 ## Honesty & privacy
 
