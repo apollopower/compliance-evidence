@@ -96,8 +96,7 @@ elif unit_exists clamav-daemon.service || command -v clamscan >/dev/null 2>&1; t
     # Engine + signature database version/date (shows DB build once freshclam has run).
     clamscan --version 2>/dev/null
     hr
-    for u in clamav-daemon.service clamav-clamonacc.service \
-             clamav-freshclam.service clamav-freshclam-once.timer; do
+    for u in clamav-daemon.service clamav-clamonacc.service clamav-freshclam.service; do
         if unit_exists "$u"; then
             printf -- '--- %s ---\n' "$u"
             systemctl status "$u" --no-pager 2>&1 | head -n 6
@@ -105,8 +104,11 @@ elif unit_exists clamav-daemon.service || command -v clamscan >/dev/null 2>&1; t
         fi
     done
     echo "Signature database:"
-    if ls /var/lib/clamav/*.cvd /var/lib/clamav/*.cld >/dev/null 2>&1; then
-        ls -la --time-style=long-iso /var/lib/clamav/*.cvd /var/lib/clamav/*.cld 2>/dev/null
+    # List whatever DB files exist (.cvd on fresh download, .cld after diffs).
+    # Capture to a var so an empty glob (e.g. no .cld yet) can't poison the check.
+    dbfiles="$(ls -la --time-style=long-iso /var/lib/clamav/*.cvd /var/lib/clamav/*.cld 2>/dev/null)"
+    if [ -n "$dbfiles" ]; then
+        printf '%s\n' "$dbfiles"
     else
         echo "  NONE present — freshclam has not downloaded signatures yet."
     fi

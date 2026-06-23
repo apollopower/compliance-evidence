@@ -47,10 +47,18 @@ A sanitised illustration of the output lives in
 
 ## Antimalware setup (ClamAV)
 
-ClamAV ships disabled. To make section 3 report a deployed-and-active product,
-enable updates, the daemon, real-time scanning, and a scheduled scan — see
-[`docs/antimalware.md`](docs/antimalware.md). Sample scan units are in
-[`systemd/`](systemd/).
+ClamAV ships disabled with no signatures. To make section 3 report a
+deployed-and-active product, run the idempotent helper — it downloads
+signatures and enables the updater, the `clamd` engine, real-time on-access
+scanning (log-only), and a weekly scan timer:
+
+```bash
+sudo bash scripts/enable-clamav.sh
+```
+
+It backs up `clamd.conf` before editing and never auto-deletes or moves files.
+See [`docs/antimalware.md`](docs/antimalware.md) for the step-by-step breakdown;
+sample scan units are in [`systemd/`](systemd/).
 
 ## Honesty & privacy
 
