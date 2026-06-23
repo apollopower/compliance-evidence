@@ -1,0 +1,29 @@
+name: lint
+
+# Lints the shell scripts on every push and PR. shellcheck is preinstalled on
+# GitHub's ubuntu-latest runners, so no extra action/dependency is needed.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: bash syntax check (bash -n)
+        run: |
+          for f in compliance_evidence.sh scripts/enable-clamav.sh; do
+            echo "bash -n $f"
+            bash -n "$f"
+          done
+
+      - name: shellcheck
+        # --severity=warning fails the build on likely bugs and errors while
+        # allowing intentional style choices (e.g. ls for human-readable output).
+        run: |
+          shellcheck --version
+          shellcheck --severity=warning --shell=bash \
+            compliance_evidence.sh scripts/enable-clamav.sh

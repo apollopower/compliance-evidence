@@ -1,5 +1,7 @@
 # compliance-evidence
 
+[![lint](https://github.com/apollopower/compliance-evidence/actions/workflows/lint.yml/badge.svg)](https://github.com/apollopower/compliance-evidence/actions/workflows/lint.yml)
+
 A small, honest evidence collector for manual security-compliance reviews on
 Linux hosts that aren't supported by an automated monitoring agent (built for
 **Arch Linux / [omarchy](https://omarchy.org)**, where the Vanta agent doesn't run).
