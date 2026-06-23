@@ -32,15 +32,20 @@ how this machine satisfies it, and how to read the collected output.
 ```bash
 chmod +x compliance_evidence.sh
 
-# Print to the terminal
+# Default: prints to the screen AND saves evidence-YYYY-MM-DD.txt next to the
+# script. That saved file is what you attach to the control.
 ./compliance_evidence.sh
 
-# Capture a dated evidence file (this is what you attach to the control)
-./compliance_evidence.sh | tee evidence-$(date +%F).txt
+# Save to a specific path instead:
+./compliance_evidence.sh /path/to/evidence.txt
+
+# Print only, don't save a file:
+./compliance_evidence.sh -
 ```
 
-Run it from an **interactive terminal** — the disk-encryption section calls
-`sudo cryptsetup status` and will prompt for your password once.
+Run it from an **interactive terminal** — the disk-encryption section reads
+device-mapper via `cryptsetup`, so the script caches `sudo` up front (prompting
+once). The password prompt is kept out of the saved evidence file.
 
 A sanitised illustration of the output lives in
 [`examples/sample-evidence.txt`](examples/sample-evidence.txt).
